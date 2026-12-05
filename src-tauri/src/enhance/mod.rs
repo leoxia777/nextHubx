@@ -114,7 +114,7 @@ async fn get_config_values() -> ConfigValues {
         enable_builtin_enhanced.unwrap_or(true),
         verge_socks_enabled.unwrap_or(false),
         verge_http_enabled.unwrap_or(false),
-        enable_dns_settings.unwrap_or(false),
+        nexthubx_dns_override(*enable_dns_settings),
     );
 
     #[cfg(not(target_os = "windows"))]
@@ -547,6 +547,17 @@ fn cleanup_proxy_groups(mut config: Mapping) -> Mapping {
     config
 }
 
+/// nextHubx:「DNS 覆写」锁定为**关**,忽略本地持久化的 `enable_dns_settings`。
+///
+/// DNS 一律用订阅下发的那段(fake-ip 段 `28.0.0.1/8` 刻意避开 `198.18`、我方域名解析真实 IP、
+/// 入口域名 hosts 钉死、IPv6 关闭)。覆写会用本地 `dns_config.yaml`(Clash Verge 通用默认:
+/// `198.18` 段、`8.8.8.8` 明文 UDP 等)把它整段替换:与深信服等占用 `198.18` 的软件冲突,
+/// 且绕开服务端统一维护的防泄露 DNS 设计。
+/// 旧版设置页曾强制把它置为开并持久化,这里统一忽略,存量用户升级后下一次生成配置即恢复。
+const fn nexthubx_dns_override(_persisted: Option<bool>) -> bool {
+    false
+}
+
 async fn apply_dns_settings(mut config: Mapping, enable_dns_settings: bool) -> Mapping {
     if enable_dns_settings && let Ok(app_dir) = dirs::app_home_dir() {
         let dns_path = app_dir.join(constants::files::DNS_CONFIG);
@@ -717,7 +728,15 @@ pub async fn enhance() -> Result<(Mapping, HashSet<String>, HashMap<String, Resu
 #[allow(clippy::expect_used)]
 #[cfg(test)]
 mod tests {
-    use super::cleanup_proxy_groups;
+    use super::{cleanup_proxy_groups, nexthubx_dns_override};
+
+    #[test]
+    fn dns_override_is_locked_off() {
+        // 旧版设置页持久化过 true 的存量用户,也必须按关处理(用订阅下发的 DNS)。
+        assert!(!nexthubx_dns_override(Some(true)));
+        assert!(!nexthubx_dns_override(Some(false)));
+        assert!(!nexthubx_dns_override(None));
+    }
 
     #[test]
     fn remove_missing_proxies_from_groups() {

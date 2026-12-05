@@ -1434,6 +1434,7 @@ export interface TranslationResources {
             tunMode: string
           }
           tooltips: {
+            dnsOverrideLocked: string
             locked: string
             silentStart: string
           }

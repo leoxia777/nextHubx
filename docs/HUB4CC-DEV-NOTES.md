@@ -311,3 +311,26 @@ tauri CLI 警告:`com.nexthubx.app` 以 `.app` 结尾,与 macOS app bundle 扩�
 ### 校验结果
 - 前端三绿:`pnpm typecheck` / `pnpm lint`(--max-warnings=0)/ `pnpm web:build` 全过。`pnpm i18n:types` 已重生成(879 keys)。
 - `cargo check`(src-tauri):通过(无 Rust 改动)。
+
+---
+
+## v0.5.11 — DNS 覆写改为锁定「关」(2026-12-05)
+
+**问题**:「最终 spec UI 重构」把 DNS Override 锁成「开」——设置页挂载时 `patchVerge({enable_dns_settings:true})` + `apply_dns_config(true)`,
+用户打开过一次设置页就持久化为开。覆写会用本地 `dns_config.yaml`(CVR 通用默认)**整段替换订阅下发的 DNS**:
+
+| | 覆写开(旧) | 覆写关(新,= 订阅 DNS) |
+|---|---|---|
+| fake-ip 段 | `198.18.0.1/16`(与深信服 aTrust 等冲突,见服务端 `docs/客户端TUN模式问题QA.md` Q1/Q2) | `28.0.0.1/8`(刻意避开 198.18) |
+| 直连域名上游 | `udp://8.8.8.8`(国内明文,易污染/抢答)+ doh.pub + 阿里 DoH | 119.29.29.29 / 223.5.5.5 + 阿里 / 腾讯 DoH |
+| 维护方 | 写死在客户端本地 | 服务端模板统一维护、改了客户更新订阅即生效 |
+
+本地 mihomo v1.19.33 对比实测:两种模式下 AI 域名(chatgpt.com / claude.ai)都**不向上游查询**(服务端模板 2026-12-05 已给
+`RULE-SET,lan-ip` 加 `no-resolve`);差异即上表。
+
+**改动**:
+- `enhance/mod.rs`:`nexthubx_dns_override()` 恒返回 false,生成配置时忽略持久化的 `enable_dns_settings`——
+  存量用户(持久化过 true)升级后下一次生成配置即恢复订阅 DNS,无需打开设置页。单测 `dns_override_is_locked_off`。
+- `setting-system.tsx`:DNS 覆写渲染为 **unchecked + disabled**,tooltip `tooltips.dnsOverrideLocked`;挂载时若持久化值不是 false,
+  拨回 false 并 `apply_dns_config(false)`(按订阅 DNS 重新生成)。
+- `enforce_nexthubx_dns_guard`(v0.5.8)保留不变:它对订阅 DNS 同样幂等生效。

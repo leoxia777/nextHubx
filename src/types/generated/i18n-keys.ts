@@ -485,6 +485,7 @@ export const translationKeys = [
   'settings.sections.system.toggles.systemProxy',
   'settings.sections.system.tooltips.silentStart',
   'settings.sections.system.tooltips.locked',
+  'settings.sections.system.tooltips.dnsOverrideLocked',
   'settings.sections.system.fields.autoLaunch',
   'settings.sections.system.fields.silentStart',
   'settings.sections.system.fields.dnsOverride',

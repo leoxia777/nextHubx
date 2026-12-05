@@ -16,7 +16,8 @@
       },
       "tooltips": {
         "silentStart": "程序啟動時以後台模式執行，不顯示程序面板",
-        "locked": "Managed by the system service and kept enabled."
+        "locked": "Managed by the system service and kept enabled.",
+        "dnsOverrideLocked": "由訂閱統一下發 DNS 設定，保持關閉（開啟會取代訂閱中的防洩漏 DNS 設定）。"
       },
       "fields": {
         "autoLaunch": "開機自啟",

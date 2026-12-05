@@ -16,7 +16,8 @@
       },
       "tooltips": {
         "silentStart": "程序启动时以后台模式运行，不显示程序面板",
-        "locked": "由系统服务托管，保持开启。"
+        "locked": "由系统服务托管，保持开启。",
+        "dnsOverrideLocked": "由订阅统一下发 DNS 配置，保持关闭（开启会替换订阅里的防泄露 DNS 设置）。"
       },
       "fields": {
         "autoLaunch": "开机自启",
