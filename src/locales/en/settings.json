@@ -16,7 +16,8 @@
       },
       "tooltips": {
         "silentStart": "Start the program in background mode without displaying the panel",
-        "locked": "Managed by the system service and kept enabled."
+        "locked": "Managed by the system service and kept enabled.",
+        "dnsOverrideLocked": "DNS comes from your subscription and stays off (turning it on would replace the subscription's leak-protected DNS settings)."
       },
       "fields": {
         "autoLaunch": "Auto Launch",

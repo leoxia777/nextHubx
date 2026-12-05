@@ -16,7 +16,8 @@
       },
       "tooltips": {
         "silentStart": "패널을 표시하지 않고 백그라운드에서 시작합니다",
-        "locked": "Managed by the system service and kept enabled."
+        "locked": "Managed by the system service and kept enabled.",
+        "dnsOverrideLocked": "DNS comes from your subscription and stays off (turning it on would replace the subscription's leak-protected DNS settings)."
       },
       "fields": {
         "autoLaunch": "자동 실행",
