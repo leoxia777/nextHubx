@@ -90,9 +90,10 @@ pub fn use_tun(mut config: Mapping, enable: bool) -> Mapping {
         // 「硬编码字面 v6」这种极少数后续用 v6 黑洞路由(快速失败、不破网)处理,不再用 strict-route。
         revise!(tun_val, "strict-route", false);
 
-        // 锚定 TUN 接口 IPv4 地址 = mihomo 默认 198.18.0.1/30(值与默认相同,行为不变),
-        // 使后端真态探测(get_tun_runtime_status 查 198.18.x 网卡)**确定可判**,
-        // 不依赖 mihomo 隐式默认(默认若变则探测会一直误判没起来)。
+        // ⚠️ 该键**已被 mihomo 忽略**(RawTun 的 inet4-address 已注释掉):mihomo 的 TUN 地址
+        // 恒为 `dns.fake-ip-range` 的地址部分 /30(订阅下发 28.0.0.1/8 → TUN = 28.0.0.1)。
+        // 真态探测因此按 fake-ip-range 推算 TUN 地址(cmd/system.rs `tun_v4_net`),不依赖这里。
+        // 保留写入只为兼容可能仍认此键的旧内核,值与 mihomo 缺省相同。
         append!(tun_val, "inet4-address", "198.18.0.1/30");
 
         // TUN MTU 钉到 1500:缺省时 mihomo 用 9000,而 9000 在**虚拟机 / WSL 镜像模式**里是静默杀手。

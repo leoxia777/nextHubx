@@ -19,7 +19,7 @@ use clash_verge_logging::{Type, logging};
 use serde_json::Value;
 use tauri_plugin_clash_verge_sysinfo::is_current_app_handle_admin;
 
-use crate::cmd::system::tun_adapter_up;
+use crate::cmd::system::{current_fake_ip_range, tun_adapter_up};
 use crate::config::{Config, IVerge};
 use crate::core::claude_audit;
 use crate::core::handle::Handle;
@@ -110,7 +110,7 @@ pub fn start() {
             ticker.tick().await;
             reconcile(false).await;
             let should = should_tun_run().await;
-            let up = tun_adapter_up();
+            let up = tun_adapter_up(current_fake_ip_range().await.as_deref());
             // 谎报告警:该开(已激活+可用)却 OS 实测没起来 → 系统通知(窗口关/托盘也弹),跳变才发一次。
             let bad = should && !up;
             if bad && !LAST_BAD.swap(true, Ordering::Relaxed) {
