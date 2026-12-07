@@ -334,3 +334,22 @@ tauri CLI 警告:`com.nexthubx.app` 以 `.app` 结尾,与 macOS app bundle 扩�
 - `setting-system.tsx`:DNS 覆写渲染为 **unchecked + disabled**,tooltip `tooltips.dnsOverrideLocked`;挂载时若持久化值不是 false,
   拨回 false 并 `apply_dns_config(false)`(按订阅 DNS 重新生成)。
 - `enforce_nexthubx_dns_guard`(v0.5.8)保留不变:它对订阅 DNS 同样幂等生效。
+
+---
+
+## v0.5.12 — TUN 真态探测误报「已开启但未真正运行」(2026-12-07)
+
+**现象**:升级 v0.5.11 后,mac 客户首页 TUN 卡片报「TUN 已开启,但系统未检测到 TUN 网卡」,同时弹「TUN 未运行」系统通知;
+但 IP 卡片「出口匹配」,流量实际走了代理。重启客户端 / 修复服务都消不掉。
+
+**根因**:不是旧进程。mihomo 的 TUN 接口地址 = `dns.fake-ip-range` 的地址部分 /30(`config/config.go` `parseTun`),
+`tun.inet4-address` **已被 mihomo 忽略**(RawTun 里该字段已注释)。v0.5.11 起 DNS 一律用订阅下发的 `fake-ip-range: 28.0.0.1/8`
+→ TUN 网卡是 `28.0.0.1`;而 `tun_adapter_up` 只认 `198.18.x` → 真在跑的 TUN 被判「没起来」。覆写开的旧版本 fake-ip 恰好是 198.18,
+所以之前没暴露。副作用:Claude 保护态审计日志把这段时间记成 TUN 未起。
+
+**改动**:
+- `cmd/system.rs`:`tun_adapter_up(fake_ip_range)` 按当前运行配置的 `dns.fake-ip-range` 推算 TUN 网段(`tun_v4_net`,
+  与 mihomo 同规则;缺省/非法 → 198.18.0.1/30),网卡 IPv4 落在该 /30 或 198.18.0.0/16(兼容老内核/老配置)即判起来;
+  mac `ifconfig` 兜底同规则(`ifconfig_has_tun`)。新增 4 个单测。
+- `core/tun_guard.rs`:周期通知 / 审计用同一探针。
+- `enhance/tun.rs`:更正「锚定 inet4-address」注释(该键对 mihomo 无效)。

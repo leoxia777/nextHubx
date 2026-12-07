@@ -522,7 +522,7 @@ export const getRunningMode = async () => {
   return invoke<string>('get_running_mode')
 }
 
-// TUN 真实运行态(给 Home「TUN 校验 card」用):adapterUp 是 OS 实测(198.18.x 网卡),
+// TUN 真实运行态(给 Home「TUN 校验 card」用):adapterUp 是 OS 实测(TUN 网卡;地址按 fake-ip-range 推算,订阅下发时为 28.0.0.1),
 // 区别于 enabledFlag(只是"想不想开")。专治"托盘 ✓ 却没真跑"的谎报。
 export interface TunRuntimeStatus {
   availableCanRun: boolean
