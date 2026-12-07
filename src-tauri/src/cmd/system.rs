@@ -70,7 +70,8 @@ pub fn is_tun_ipv4(ip: Ipv4Addr, tun_net: (Ipv4Addr, u8)) -> bool {
     in_net_v4(ip, tun_net) || in_net_v4(ip, DEFAULT_FAKE_IP_NET)
 }
 
-/// 解析 `ifconfig` 输出,看是否有 `inet <TUN 地址>` 行。
+/// 解析 `ifconfig` 输出,看是否有 `inet <TUN 地址>` 行(macOS 兜底用;其他平台只在单测里用)。
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn ifconfig_has_tun(text: &str, tun_net: (Ipv4Addr, u8)) -> bool {
     text.lines().any(|line| {
         line.trim_start()
@@ -152,6 +153,7 @@ pub async fn get_tun_runtime_status() -> TunRuntimeStatus {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 
